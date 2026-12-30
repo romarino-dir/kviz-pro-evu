@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 420">
+  <defs><linearGradient id="h" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#F2A93B"/><stop offset="1" stop-color="#FFE9A8"/></linearGradient></defs>
+  <!-- грива сзади -->
+  <g stroke-linecap="round" fill="none" stroke-width="46">
+    <path stroke="#B57BE0" d="M205 95 C110 90 70 160 92 225 C108 275 62 300 58 345"/>
+    <path stroke="#F0679E" d="M190 120 C130 130 112 185 130 240 C146 290 100 320 104 372"/>
+    <path stroke="#FFA8C8" d="M196 150 C160 170 156 215 168 260 C178 300 146 335 150 385"/>
+  </g>
+  <!-- шея и голова -->
+  <path fill="#fff" d="M168 420 C160 340 150 270 160 205 C168 135 225 98 280 118 C318 132 332 168 340 206 C346 236 372 246 370 280 C368 316 330 330 296 318 C284 314 276 316 276 330 C276 365 288 390 296 420 Z"/>
+  <path fill="#FFE1EC" d="M340 214 C348 238 372 248 370 280 C368 316 330 330 296 318 C300 280 316 240 340 214 Z"/>
+  <!-- уши -->
+  <path fill="#fff" d="M196 132 C184 96 190 66 204 48 C228 66 238 94 234 122 Z"/>
+  <path fill="#FFC2D8" d="M205 122 C198 98 200 80 206 68 C220 82 226 100 224 118 Z"/>
+  <!-- рог -->
+  <path fill="url(#h)" d="M246 118 L300 8 L286 126 Z"/>
+  <g stroke="#E0912A" stroke-width="5" stroke-linecap="round"><path d="M257 100 L286 110"/><path d="M268 76 L289 85"/><path d="M280 52 L294 58"/></g>
+  <!-- чёлка -->
+  <g fill="none" stroke-linecap="round"><path stroke="#F0679E" stroke-width="30" d="M240 122 C214 140 200 168 206 204"/><path stroke="#B57BE0" stroke-width="22" d="M256 122 C240 140 230 156 232 180"/></g>
+  <!-- глаз, румянец, улыбка -->
+  <path d="M262 220 C268 200 292 198 300 214" fill="none" stroke="#5A1238" stroke-width="8" stroke-linecap="round"/>
+  <path d="M262 220 L250 214 M268 209 L259 199 M280 203 L275 191" stroke="#5A1238" stroke-width="6" stroke-linecap="round"/>
+  <ellipse cx="258" cy="258" rx="21" ry="14" fill="#FF9FC0" opacity=".75"/>
+  <circle cx="346" cy="268" r="5.5" fill="#C2577F"/>
+  <path d="M322 298 C332 304 344 302 352 294" fill="none" stroke="#C2577F" stroke-width="6" stroke-linecap="round"/>
+  <!-- цветок в гриве -->
+  <g transform="translate(188 214)"><g fill="#fff" stroke="#FFC2D8" stroke-width="2"><circle cy="-19" r="14"/><circle cx="18" cy="-6" r="14"/><circle cx="11" cy="15" r="14"/><circle cx="-11" cy="15" r="14"/><circle cx="-18" cy="-6" r="14"/></g><circle r="10" fill="#FFC74A"/></g>
+</svg>
