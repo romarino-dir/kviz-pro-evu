@@ -1,5 +1,6 @@
 // Панель ведущего: пульт к главному экрану.
 import { Net } from './net.js';
+import { randomCode } from './crypto.js';
 import { ranking } from './game.js';
 import { h, $, LETTERS, unlock, keepAwake, sureButton, Countdown, num, pts, signed } from './ui.js';
 
@@ -20,19 +21,23 @@ net.on(host.topic + '/s', host.key, m => {
   if (m.phase === 'question') clock.sync(m.id, m.left);
   draw();
 });
-const cmd = (c, extra) => net.send(host.topic + '/c', host.key, { c, ...extra });
+// Повторяем команду, пока экран её не подтвердит. Повторы он узнаёт по id и второй раз не выполняет
+function cmd(c, extra) {
+  const id = randomCode(8), until = Date.now() + 8000;
+  const push = () => {
+    if (V.acks?.includes(id) || Date.now() > until) return;
+    net.send(host.topic + '/c', host.key, { c, id, ...extra });
+    setTimeout(push, 800);
+  };
+  push();
+}
 
 const status = h('p.status', { role: 'status' }), body = h('div.panel'), players = h('div.card.people');
 const nextBtn = h('button.primary.next', { type: 'button', onclick: () => {
   if (!V) return;
-  // Повторяем, пока экран не перейдёт дальше: лишние копии он отбросит по номеру шага
-  const step = busyStep = V.step, until = Date.now() + 6000;
-  const push = () => {
-    if (V.step !== step) return;
-    if (Date.now() > until) { busyStep = -1; draw(); return; }
-    cmd('next', { step }); setTimeout(push, 800);
-  };
-  push(); draw();
+  const step = busyStep = V.step;
+  cmd('next', { step }); draw();
+  setTimeout(() => { if (busyStep === step) { busyStep = -1; draw(); } }, 8000);
 } });
 const boardBtn = h('button.ghost', { type: 'button', onclick: () => cmd('board', { step: V.step }) }, 'Показать таблицу');
 const bar = h('div.bar', boardBtn, nextBtn);

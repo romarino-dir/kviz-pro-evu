@@ -172,3 +172,9 @@ details summary { font-weight: 800; cursor: pointer; } details p { margin: 12px 
 .bar .next { flex: 1; max-width: 520px; font-size: 1.15rem; } .bar .next.quiet { background: var(--soft); color: var(--ink); }
 
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } .petals { display: none; } }
+
+/* Место под плашку хостинга в правом нижнем углу */
+.badge .bar { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+.badge.host main.host { padding-bottom: 190px; }
+.badge .phone { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+.badge .net { bottom: 72px; }

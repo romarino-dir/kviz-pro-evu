@@ -52,6 +52,8 @@ async function start() {
     const mine = V?.players.find(p => p.id === me.pid);
     const lost = !net.connected || (V && Date.now() - lastAt > 9000);
     $('#net').hidden = !lost || !me.in;
+    // Ставка сбрасывается до сравнения, иначе новый вопрос перерисуется дважды и съест нажатие
+    if (V?.phase === 'question' && x2For !== V.id) { x2For = V.id; x2 = false; }
     const k = JSON.stringify([me.in, !!V, !!mine, V?.step, mine?.name, mine?.score, V?.answers?.[me.pid], pending, x2, note]);
     if (k === key) return;
     key = k;
@@ -74,7 +76,6 @@ async function start() {
       V.round.stake && h('p', 'Если уверен в ответе, сначала включи ', h('b', '×2'), `, потом отвечай. Угадаешь: +${V.round.points * 2}. Ошибёшься: −${V.round.points * 2}.`)));
 
   function question() {
-    if (x2For !== V.id) { x2For = V.id; x2 = false; }
     const got = V.answers[me.pid], pick = got || (pending?.id === V.id ? pending : null);
     const on = pick ? pick.x2 : x2;
     return h('main.phone.ask', h('div.line', h('i', { id: 'line' })), h('p.over', `Вопрос ${V.q + 1} из ${V.qn}`), h('h1', V.text),

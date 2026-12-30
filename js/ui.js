@@ -82,3 +82,6 @@ export async function unlock(root, heading, extra) {
     input.focus();
   });
 }
+
+// Бесплатный Netlify ставит свою плашку в правый нижний угол: отодвигаем от неё кнопки (см. .badge в style.css)
+if (document.querySelector('script[data-netlify-site-id]')) document.body.classList.add('badge');

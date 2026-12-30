@@ -34,8 +34,11 @@ function onPlayer(m) {
   if (m.t === 'ans' && G.answer(S, bank, m.pid, m.id, m.a, m.x2, now)) changed();
   step();
 }
+const acks = [];   // последние выполненные команды, пульт ждёт здесь свой id
 async function onCommand(m) {
   if (!active) return;
+  if (acks.includes(m.id)) return broadcast();
+  acks.push(m.id); if (acks.length > 10) acks.shift();
   if (m.c === 'next' && m.step === S.step) G.next(S, bank, Date.now());
   else if (m.c === 'board' && m.step === S.step) G.showBoard(S);
   else if (m.c === 'kick' && S.players[m.pid]) G.kick(S, m.pid);
@@ -45,7 +48,7 @@ async function onCommand(m) {
     net.off(room.topic + '/p');
     code = randomCode(6); S = G.newState();
     await openRoom();
-  } else return;
+  }
   changed();
 }
 const nextSeq = () => (seq = Math.max(seq + 1, Date.now()));
@@ -60,7 +63,7 @@ function broadcast() {
   if (!room || !active) return;
   const now = Date.now(), n = nextSeq();
   net.send(room.topic + '/s', room.key, { ...G.view(S, bank, now), seq: n });
-  net.send(host.topic + '/s', host.key, { ...G.view(S, bank, now, true), seq: n, code, inst, startedAt });
+  net.send(host.topic + '/s', host.key, { ...G.view(S, bank, now, true), seq: n, code, inst, startedAt, acks });
 }
 function step() { if (active && G.tick(S, bank, Date.now())) changed(); }
 
