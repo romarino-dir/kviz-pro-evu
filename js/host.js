@@ -21,9 +21,10 @@ net.on(host.topic + '/s', host.key, m => {
   if (m.phase === 'question') clock.sync(m.id, m.left);
   draw();
 });
+const RETRY_MS = 20000;   // ретранслятор иногда подключается 6-7 секунд, берём с запасом
 // Повторяем команду, пока экран её не подтвердит. Повторы он узнаёт по id и второй раз не выполняет
 function cmd(c, extra) {
-  const id = randomCode(8), until = Date.now() + 8000;
+  const id = randomCode(8), until = Date.now() + RETRY_MS;
   const push = () => {
     if (V.acks?.includes(id) || Date.now() > until) return;
     net.send(host.topic + '/c', host.key, { c, id, ...extra });
@@ -37,7 +38,7 @@ const nextBtn = h('button.primary.next', { type: 'button', onclick: () => {
   if (!V) return;
   const step = busyStep = V.step;
   cmd('next', { step }); draw();
-  setTimeout(() => { if (busyStep === step) { busyStep = -1; draw(); } }, 8000);
+  setTimeout(() => { if (busyStep === step) { busyStep = -1; draw(); } }, RETRY_MS);
 } });
 const boardBtn = h('button.ghost', { type: 'button', onclick: () => cmd('board', { step: V.step }) }, 'Показать таблицу');
 const bar = h('div.bar', boardBtn, nextBtn);

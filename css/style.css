@@ -5,7 +5,7 @@
 
 :root {
   --bg: #FFD9E6; --soft: #FFEDF3; --card: #fff; --ink: #55102F; --mute: #8A4866; --main: #C9225F; --line: #F6B6CD;
-  --o0: #C2255C; --o1: #7B3FB5; --o2: #B9501C; --o3: #14786A; --ok: #14786A; --gold: #FFC74A;
+  --o0: #C2255C; --o1: #7B3FB5; --o2: #B9501C; --ok: #14786A; --gold: #FFC74A;
   --head: Unbounded, 'Arial Black', sans-serif;
 }
 * { box-sizing: border-box; margin: 0; }
@@ -83,17 +83,19 @@ body:hover .full:hover, .full:focus-visible { opacity: 1; }
 .timer.hurry { color: #fff; background: radial-gradient(closest-side, var(--main) 79%, transparent 80%), conic-gradient(var(--main) calc(var(--p) * 360deg), #fff8 0); }
 .verdict { background: var(--ok); color: #fff; font-weight: 800; font-size: 1.3em; border-radius: 99px; padding: .4em 1.1em; }
 .opts { display: grid; grid-template: 1fr 1fr / 1fr 1fr; gap: 2vh 1.6vw; min-height: 0; }
-.opt { border-radius: 24px; padding: 1.8vh 1.4vw; color: #fff; display: flex; flex-direction: column; gap: 1.4vh; min-height: 0; overflow: hidden; }
-.opt.o0, .letter.o0 { background: var(--o0); } .opt.o1, .letter.o1 { background: var(--o1); } .opt.o2, .letter.o2 { background: var(--o2); } .opt.o3, .letter.o3 { background: var(--o3); }
+.opt { border-radius: 24px; padding: 1.8vh 1.4vw; display: flex; flex-direction: column; gap: 1.4vh; min-height: 0; overflow: hidden; }
+/* Варианты намеренно одного цвета: среди ответов бывают названия цветов */
+.opt { background: #fff; } .letter { background: var(--main); color: #fff; }
 .opt .row { display: flex; align-items: center; gap: 1vw; }
-.opt .letter { background: #fff; color: var(--ink); width: 2.1em; height: 2.1em; border-radius: 50%; font-size: 1.05em; }
+.opt .chip { background: #FFDCE8; }
+.opt .letter { width: 2.1em; height: 2.1em; border-radius: 50%; font-size: 1.05em; }
 .opt .text { flex: 1; font-weight: 800; font-size: 1.4em; line-height: 1.2; }
 .opt .n { font: 800 2em var(--head); font-variant-numeric: tabular-nums; }
 .opt .chips { display: flex; flex-wrap: wrap; gap: .35em; align-content: flex-start; font-size: 1.05em; }
 .opts.small .chips { font-size: .82em; } .opts.tiny .chips { font-size: .64em; }
-.opt.wrong { opacity: .42; }
-.opt.right { box-shadow: 0 0 0 .5vh #fff, 0 0 0 1.2vh var(--gold); }
-.opt.right .letter { background: var(--gold); }
+.opt.wrong { opacity: .5; }
+.opt.right { background: var(--ok); color: #fff; box-shadow: 0 0 0 .5vh #fff, 0 0 0 1.2vh var(--gold); }
+.opt.right .letter { background: var(--gold); color: var(--ink); } .opt.right .chip { background: #fff; }
 .question .foot { display: flex; gap: 1.2em; align-items: baseline; padding-right: 20vmin; min-height: 1.5em; }
 .question .foot b { font-size: 1.2em; white-space: nowrap; }
 .question .foot span { color: var(--mute); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -138,11 +140,10 @@ body.play:has(.ask) .deco { display: none; }
 .line i { display: block; height: 100%; background: var(--main); border-radius: 9px; transform-origin: left; transition: transform .25s linear; }
 .line i.hurry { background: #E8590C; }
 .btns { display: grid; gap: 10px; }
-.ans { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 70px; padding: 12px 16px; border-radius: 18px; color: #fff; font-weight: 800; font-size: 1.12rem; line-height: 1.25; text-align: left; }
-.ans.o0 { background: var(--o0); } .ans.o1 { background: var(--o1); } .ans.o2 { background: var(--o2); } .ans.o3 { background: var(--o3); }
-.ans .letter { width: 40px; height: 40px; border-radius: 50%; background: #fff; color: var(--ink); }
+.ans { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 70px; padding: 12px 16px; border-radius: 18px; background: #fff; font-weight: 800; font-size: 1.12rem; line-height: 1.25; text-align: left; }
+.ans .letter { width: 40px; height: 40px; border-radius: 50%; }
 .ans:active { transform: scale(.98); }
-.ans.dim { opacity: .35; } .ans.picked { box-shadow: 0 0 0 3px #fff, 0 0 0 7px var(--gold); }
+.ans.dim { opacity: .5; } .ans.picked { background: var(--main); color: #fff; } .ans.picked .letter { background: #fff; color: var(--main); }
 .ask .hint { text-align: center; }
 .stake { display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 18px; padding: 10px 14px; font-weight: 800; text-align: left; min-height: 60px; }
 .stake b { font: 800 1.3rem var(--head); border: 2px solid var(--ink); border-radius: 12px; padding: 4px 10px; }
