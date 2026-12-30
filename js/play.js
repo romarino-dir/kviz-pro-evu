@@ -59,7 +59,7 @@ async function start() {
     key = k;
     if (!me.in) return joinForm();
     if (!V || !mine) return app.replaceChildren(h('main.phone.center', uni(), h('h1', 'Подключаемся…'), h('p', 'Главный экран должен быть открыт.')));
-    const view = { lobby, intro, question, reveal, board: standing, final: standing }[V.phase](mine);
+    const view = { lobby, intro, question, locked: question, reveal, board: standing, final: standing }[V.phase](mine);
     app.replaceChildren(h('div.me', h('b', mine.name), h('span', pts(mine.score).replace('-', '−'))), view);
   }
 
@@ -77,16 +77,16 @@ async function start() {
 
   function question() {
     const got = V.answers[me.pid], pick = got || (pending?.id === V.id ? pending : null);
-    const on = pick ? pick.x2 : x2;
-    return h('main.phone.ask', h('div.line', h('i', { id: 'line' })), h('p.over', `Вопрос ${V.q + 1} из ${V.qn}`), h('h1', V.text),
-      V.round.stake && h('button.stake' + (on ? '.on' : ''), { type: 'button', disabled: !!pick, 'aria-pressed': String(on), onclick: () => { x2 = !x2; draw(); } },
+    const closed = V.phase === 'locked', on = pick ? pick.x2 : !closed && x2;
+    return h('main.phone.ask', !closed && h('div.line', h('i', { id: 'line' })), h('p.over', `Вопрос ${V.q + 1} из ${V.qn}`), h('h1', V.text),
+      V.round.stake && h('button.stake' + (on ? '.on' : ''), { type: 'button', disabled: closed || !!pick, 'aria-pressed': String(on), onclick: () => { x2 = !x2; draw(); } },
         h('b', '×2'), h('span', on ? `Ставка сделана: +${V.round.points * 2} или −${V.round.points * 2}` : 'Удвоить ставку')),
-      h('div.btns', V.options.map((o, i) => h(`button.ans.o${i}` + (pick ? (pick.a === i ? '.picked' : '.dim') : ''), { type: 'button', disabled: !!pick, onclick: () => {
+      h('div.btns', V.options.map((o, i) => h(`button.ans.o${i}` + (pick ? (pick.a === i ? '.picked' : '.dim') : closed ? '.dim' : ''), { type: 'button', disabled: closed || !!pick, onclick: () => {
         if (pending || clock.left <= 0) return;
         pending = { id: V.id, a: i, x2: V.round.stake && x2 };
         send({ t: 'ans', ...pending }); navigator.vibrate?.(30); draw();
       } }, h('span.letter', LETTERS[i]), h('span', o)))),
-      h('p.hint', { role: 'status' }, got ? 'Ответ принят. Ждём остальных.' : pending ? 'Отправляем ответ…' : ''));
+      h('p.hint', { role: 'status' }, closed ? (got ? 'Ответ принят. Сейчас узнаем правильный.' : 'Время вышло. Сейчас узнаем правильный.') : got ? 'Ответ принят. Ждём остальных.' : pending ? 'Отправляем ответ…' : ''));
   }
   function reveal() {
     const a = V.answers[me.pid], ok = a?.a === V.correct;

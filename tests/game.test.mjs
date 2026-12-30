@@ -23,7 +23,9 @@ test('вопрос закрывается, когда ответили все', 
   assert.equal(G.tick(s, bank, 5000), false);
   G.answer(s, bank, 'B', G.qid(s), 1, false, 5000);
   assert.equal(G.tick(s, bank, 5000), false); assert.equal(G.tick(s, bank, 6300), true);
-  assert.equal(s.phase, 'reveal'); assert.equal(s.players.A.score, 1); assert.equal(s.players.B.score, 0);
+  assert.equal(s.phase, 'locked'); assert.equal(s.players.A.score, 0, 'до показа баллы не меняются');
+  assert.ok(!('correct' in G.view(s, bank, 6300)));
+  G.next(s, bank, 6300); assert.equal(s.phase, 'reveal'); assert.equal(s.players.A.score, 1); assert.equal(s.players.B.score, 0);
 });
 test('вопрос закрывается через 30 секунд', () => {
   const s = setup('A'); G.next(s, bank, 0); G.next(s, bank, 0);

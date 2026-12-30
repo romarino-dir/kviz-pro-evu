@@ -2,7 +2,7 @@
 export const QUESTION_MS = 30000;
 export const ONLINE_MS = 20000;   // участник «в сети», если телефон откликался за последние 20 с
 const GRACE_MS = 700;             // запас на доставку ответа, нажатого в последнюю секунду
-const ALL_DONE_MS = 1200;         // пауза перед показом ответа, когда ответили все
+const ALL_DONE_MS = 1200;         // пауза перед закрытием приёма, когда ответили все
 
 export function newState() {
   return { game: 1, step: 1, phase: 'lobby', r: 0, q: 0, endsAt: 0, closeAt: 0, players: {}, answers: {}, kicked: [] };
@@ -64,6 +64,7 @@ export function nextLabel(s, bank) {
     case 'lobby': return 'Начать игру';
     case 'intro': return 'Первый вопрос тура';
     case 'question': return 'Завершить и показать ответ';
+    case 'locked': return 'Показать правильный ответ';
     case 'reveal':
       if (!lastQuestion(s, bank)) return 'Следующий вопрос';
       return lastRound(s, bank) ? 'Показать победителей' : 'Итоги тура';
@@ -77,7 +78,8 @@ export function next(s, bank, now) {
   switch (s.phase) {
     case 'lobby': s.r = 0; s.q = 0; setPhase(s, 'intro'); break;
     case 'intro': ask(s, now); break;
-    case 'question': reveal(s, bank); break;
+    case 'question':
+    case 'locked': reveal(s, bank); break;
     case 'reveal':
     case 'board':
       if (!lastQuestion(s, bank)) { s.q++; ask(s, now); }
@@ -88,14 +90,15 @@ export function next(s, bank, now) {
 }
 export function showBoard(s) { if (s.phase === 'reveal') setPhase(s, 'board'); }
 
-// Вызывается несколько раз в секунду. Возвращает true, если вопрос закрылся.
+// Вызывается несколько раз в секунду. Возвращает true, если приём ответов закрылся.
+// Правильный ответ после этого открывает ведущий.
 export function tick(s, bank, now) {
   if (s.phase !== 'question') return false;
   const waitFor = Object.entries(s.players).filter(([, p]) => isOnline(p, now));
   const allDone = Object.keys(s.answers).length > 0 && waitFor.every(([pid]) => s.answers[pid]);
   if (!allDone) s.closeAt = 0;
   else if (!s.closeAt) s.closeAt = now + ALL_DONE_MS;
-  if (now >= s.endsAt + GRACE_MS || (s.closeAt && now >= s.closeAt)) { reveal(s, bank); return true; }
+  if (now >= s.endsAt + GRACE_MS || (s.closeAt && now >= s.closeAt)) { setPhase(s, 'locked'); return true; }
   return false;
 }
 
@@ -130,7 +133,7 @@ export function view(s, bank, now, forHost = false) {
     const rnd = round(s, bank);
     Object.assign(v, { r: s.r, q: s.q, qn: rnd.questions.length, round: { name: rnd.name, points: rnd.points, stake: rnd.stake } });
   }
-  if (s.phase === 'question' || s.phase === 'reveal') {
+  if (['question', 'locked', 'reveal'].includes(s.phase)) {
     const { text, options, correct } = question(s, bank);
     Object.assign(v, { id: qid(s), text, options, answers: s.answers });
     if (s.phase === 'question') v.left = Math.max(0, s.endsAt - now);

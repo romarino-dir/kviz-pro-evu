@@ -80,16 +80,16 @@ function main() {
   return h('div.card', h('div.top', h('p.over', `Тур ${V.r + 1} · вопрос ${V.q + 1} из ${V.qn}`), V.phase === 'question' && h('b.sec', { id: 'sec' }, Math.ceil(clock.left / 1000))),
     h('h2', V.text),
     h('ul.answers', V.options.map((o, i) => h('li' + (i === V.correct ? '.right' : ''), h(`span.letter.o${i}`, LETTERS[i]), h('span', o, i === V.correct && ' ⭐'), h('b', all.filter(a => a.a === i).length)))),
-    h('p.hint', V.phase === 'question' ? 'Звёздочку видишь только ты' : 'Ответ показан на экране'));
+    h('p.hint', V.phase === 'question' ? 'Звёздочку и выбор участников видишь только ты' : V.phase === 'locked' ? 'Ответы приняты. Нажми кнопку, чтобы показать правильный' : 'Ответ показан на экране'));
 }
 
 function people() {
   players.hidden = !V.players.length;
   const person = (p, extra) => h('li' + (p.on ? '' : '.off'), h('span.name', p.name, !p.on && h('small', ' не в сети')), extra);
-  if (V.phase === 'question') {
+  if (V.phase === 'question' || V.phase === 'locked') {
     const wait = V.players.filter(p => !V.answers[p.id]), done = V.players.filter(p => V.answers[p.id]);
     players.replaceChildren(
-      h('h3', `Ещё не ответили: ${wait.length}`), h('ul.list.wait', wait.map(p => person(p))),
+      h('h3', `${V.phase === 'locked' ? 'Не успели' : 'Ещё не ответили'}: ${wait.length}`), h('ul.list.wait', wait.map(p => person(p))),
       h('h3', `Ответили: ${done.length}`), h('ul.list', done.map(p => { const a = V.answers[p.id]; return person(p, h(`span.letter.o${a.a}`, LETTERS[a.a] + (a.x2 ? ' ×2' : ''))); })));
   } else {
     players.replaceChildren(h('h3', `Участники: ${V.players.length}`), h('ul.list', ranking(V.players).map(p => {

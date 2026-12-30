@@ -129,8 +129,9 @@ const VIEWS = {
         h('ul', rules.map(x => h('li', x))),
         h('p.note', `${r.questions.length} ${plural(r.questions.length, 'вопрос', 'вопроса', 'вопросов')} по 30 секунд`))) };
   },
-  question: () => questionView(false),
-  reveal: () => questionView(true),
+  question: () => questionView('open'),
+  locked: () => questionView('locked'),
+  reveal: () => questionView('done'),
   board() {
     return { el: h('main.board', h('h1', `Итоги после тура ${S.r + 1}`), table(G.ranking(playerList()))) };
   },
@@ -151,33 +152,43 @@ function table(list, cols = list.length > 20 ? 3 : list.length > 8 ? 2 : 1) {
     list.map(p => h('li', h('span.place', p.place), h('span.name', p.name), h('b', num(p.score)))));
 }
 
-function questionView(done) {
+// До показа правильного ответа видно только, кто ответил, но не что именно
+function questionView(mode) {
+  const done = mode === 'done';
   const r = G.round(S, bank), q = G.question(S, bank);
   const total = playerList().length;
   const cards = q.options.map((text, i) => {
     const n = h('span.n'), chips = h('div.chips');
-    const el = h(`div.opt.o${i}`, h('div.row', h('span.letter', LETTERS[i]), h('span.text', text), n), chips);
+    const el = h(`div.opt.o${i}`, h('div.row', h('span.letter', LETTERS[i]), h('span.text', text), done && n), done && chips);
     if (done) el.classList.add(i === q.correct ? 'right' : 'wrong');
     return { el, n, chips };
   });
   const placed = new Set(), foot = h('div.foot');
-  const timer = done ? h('div.verdict', 'Правильный ответ: ', h('b', LETTERS[q.correct])) : h('div.timer', { id: 'timer' });
+  const count = h('h2'), came = h('div.chips'), side = h('aside.side', count, came);
+  const corner = done ? h('div.verdict', 'Правильный ответ: ', h('b', LETTERS[q.correct]))
+    : mode === 'locked' ? h('div.verdict.wait', 'Ответы приняты') : h('div.timer', { id: 'timer' });
   return {
-    el: h('main.question.' + (done ? 'done' : 'open'),
-      h('header', h('div', h('p.over', `Тур ${S.r + 1}. ${r.name}`), h('p.count', `Вопрос ${S.q + 1} из ${r.questions.length} · ${pts(r.points)}${r.stake ? ' · ставка ×2' : ''}`)), timer),
+    el: h('main.question.' + mode,
+      h('header', h('div', h('p.over', `Тур ${S.r + 1}. ${r.name}`), h('p.count', `Вопрос ${S.q + 1} из ${r.questions.length} · ${pts(r.points)}${r.stake ? ' · ставка ×2' : ''}`)), corner),
       h('h1' + (q.text.length > 60 ? '.long' : ''), q.text),
-      h('div.opts.' + (density(total) || 'normal'), cards.map(c => c.el)), foot),
+      h('div.stage', h('div.opts.' + (density(total) || 'normal'), cards.map(c => c.el)), !done && side), foot),
     live() {
+      const all = playerList(), wait = all.filter(p => !S.answers[p.id]);
+      const names = wait.map(p => p.name).join(', ');
       for (const [pid, a] of Object.entries(S.answers)) {
         if (placed.has(pid) || !S.players[pid]) continue;
         placed.add(pid);
-        cards[a.a].chips.append(h('span.chip' + (done ? '' : '.pop') + (a.x2 ? '.x2' : ''), S.players[pid].name,
-          a.x2 && h('em', '×2'), done && a.delta ? h('em', signed(a.delta)) : null));
+        if (done) cards[a.a].chips.append(h('span.chip.pop', S.players[pid].name, a.x2 && h('em', '×2'), a.delta ? h('em', signed(a.delta)) : null));
+        else came.append(h('span.chip' + (mode === 'open' ? '.pop' : ''), S.players[pid].name));
       }
-      cards.forEach((c, i) => { fit(c.chips, c.el); c.n.textContent = Object.values(S.answers).filter(a => a.a === i).length; });
-      const all = playerList(), wait = all.filter(p => !S.answers[p.id]);
-      foot.replaceChildren(h('b', `Ответили ${all.length - wait.length} из ${all.length}`),
-        done ? '' : h('span', wait.length ? 'Думают: ' + wait.map(p => p.name).join(', ') : 'Все ответили!'));
+      if (done) {
+        cards.forEach((c, i) => { fit(c.chips, c.el); c.n.textContent = Object.values(S.answers).filter(a => a.a === i).length; });
+        foot.replaceChildren(h('b', `Ответили ${all.length - wait.length} из ${all.length}`), h('span', names && 'Без ответа: ' + names));
+      } else {
+        count.textContent = `Ответили ${all.length - wait.length} из ${all.length}`;
+        fit(came, side);
+        foot.replaceChildren(h('span', !names ? 'Все ответили!' : (mode === 'open' ? 'Думают: ' : 'Не успели: ') + names));
+      }
     },
   };
 }
